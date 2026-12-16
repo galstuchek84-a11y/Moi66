@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CS2 Cases</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1115;--bg2:#171a21;--bg3:#1f2430;--tx:#e8ecf3;--mut:#8a93a6;--ac:#ff9f1a;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 12px calc(80px + var(--sb))}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 2px 10px;background:linear-gradient(var(--bg) 85%,transparent)}
+.top h1{margin:0;font-size:18px}
+.top small{color:var(--mut);display:block;font-size:12px;font-weight:400}
+.bal{background:var(--bg3);padding:7px 13px;border-radius:20px;font-weight:700;white-space:nowrap}
+.bal span{color:var(--ac);font-size:18px;vertical-align:-1px}
+h2{margin:6px 0 10px;font-size:20px}
+h3{margin:18px 0 8px;font-size:15px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+/* cases grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.case{position:relative;border-radius:16px;padding:14px 10px 12px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 28%,transparent),var(--bg2) 70%);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);transition:transform .12s}
+.case:active{transform:scale(.97)}
+.case .em{font-size:54px;filter:drop-shadow(0 6px 14px var(--cc))}
+.case .nm{font-weight:700;margin-top:4px}
+.case .ds{color:var(--mut);font-size:12px;margin-top:2px;min-height:30px}
+.chip{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:#0006;color:#ffd700}
+.price{margin-top:6px;font-size:12px;color:var(--ac);font-weight:700}
+
+/* item card */
+.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,var(--bg2)),var(--bg2));border-bottom:3px solid var(--rc);border-radius:10px;padding:8px 6px 7px;text-align:center;overflow:hidden;min-width:0}
+.card .ic{font-size:30px;filter:drop-shadow(0 3px 8px var(--rc))}
+.card .w{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pr{font-size:11px;color:var(--ac);font-weight:700;margin-top:2px}
+.st{color:#cf6a32}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* roulette */
+.roul{position:relative;height:138px;background:var(--bg2);border-radius:14px;overflow:hidden;border:1px solid #ffffff12}
+.roul:before,.roul:after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:2;pointer-events:none}
+.roul:before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.roul:after{right:0;background:linear-gradient(270deg,var(--bg2),transparent)}
+.pointer{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ac);z-index:3;box-shadow:0 0 12px var(--ac)}
+.pointer:before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--ac)}
+.track{position:absolute;left:0;top:50%;margin-top:-56px;display:flex;will-change:transform}
+.track .it{flex:0 0 104px;height:112px;margin-right:8px;display:flex;flex-direction:column;justify-content:center}
+.track .it.win{outline:2px solid var(--rc);box-shadow:0 0 18px var(--rc)}
+
+.ctl{display:flex;gap:8px;align-items:center;margin-top:12px}
+.seg{display:flex;background:var(--bg3);border-radius:12px;padding:3px;flex:1}
+.seg button{flex:1;background:none;padding:9px 0;border-radius:10px;color:var(--mut);font-weight:700}
+.seg button.on{background:var(--ac);color:#1a1200}
+.btn{background:var(--ac);color:#1a1200;font-weight:800;padding:13px 18px;border-radius:12px;font-size:16px}
+.btn.big{width:100%;margin-top:10px}
+.btn.sec{background:var(--bg3);color:var(--tx)}
+.btn.red{background:#3a1f26;color:#ff7b8a}
+.btn:disabled{opacity:.5}
+.fast{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:13px}
+.fast input{width:18px;height:18px;accent-color:var(--ac)}
+.back{background:var(--bg3);padding:7px 12px;border-radius:10px;font-weight:600;margin-bottom:6px}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend span{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--bg3);border-left:3px solid var(--rc)}
+
+/* tabs */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:#0f1115ee;backdrop-filter:blur(10px);border-top:1px solid #ffffff10;padding-bottom:var(--sb)}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;background:none;padding:10px 0 9px;color:var(--mut);font-size:11px;font-weight:600}
+.nav button i{display:block;font-style:normal;font-size:22px}
+.nav button.on{color:var(--ac)}
+
+/* modal */
+.ov{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:flex-end;justify-content:center;animation:fi .2s}
+.ov.hidden{display:none}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:18px 14px calc(16px + var(--sb));animation:su .25s}
+@keyframes fi{from{opacity:0}}
+@keyframes su{from{transform:translateY(40px);opacity:0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero .card{width:190px;padding:18px 10px;animation:pop .5s;box-shadow:0 0 40px color-mix(in srgb,var(--rc) 55%,transparent)}
+.hero .card .ic{font-size:66px}
+.hero .card .w{font-size:13px}
+.hero .card .s{font-size:16px}
+.hero .meta{margin-top:12px;color:var(--mut);font-size:13px}
+.hero .rn{font-weight:800;margin-top:10px}
+.row2{display:flex;gap:8px;margin-top:14px}
+.row2 .btn{flex:1;padding:13px 6px;font-size:15px}
+.multi .card{animation:pop .4s both}
+
+.stat{display:flex;justify-content:space-between;padding:11px 12px;background:var(--bg2);border-radius:12px;margin-bottom:8px}
+.stat b{color:var(--ac)}
+.bar{height:8px;border-radius:4px;background:var(--bg3);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rc)}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}
+select{background:var(--bg3);color:var(--tx);border:0;border-radius:10px;padding:8px 10px;font:inherit}
+.bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div><h1>CS2 Cases</h1><small id="hello">Симулятор открытия кейсов</small></div>
+    <div class="bal"><span>∞</span> 🪙</div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<div class="nav"><div>
+  <button data-tab="cases" class="on"><i>📦</i>Кейсы</button>
+  <button data-tab="inv"><i>🎒</i>Инвентарь</button>
+  <button data-tab="stats"><i>📊</i>Статистика</button>
+</div></div>
+
+<div id="modal" class="ov hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ============ Telegram ============ */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  try { tg.ready(); tg.expand(); tg.setHeaderColor('#0f1115'); tg.setBackgroundColor('#0f1115'); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  try {
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) document.getElementById('hello').textContent = 'Привет, ' + u.first_name + '!';
+  } catch (e) {}
+}
+const hap = {
+  impact: t => { try { tg.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} },
+  tick:   () => { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} },
+  notify: t => { try { tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
+};
+function askConfirm(text, cb) {
+  if (tg && tg.showConfirm) tg.showConfirm(text, ok => ok && cb());
+  else if (confirm(text)) cb();
+}
+
+/* ============ Данные ============ */
+const R = {
+  consumer:   { n: 'Ширпотреб',            c: '#b0c3d9' },
+  industrial: { n: 'Промышленное',         c: '#5e98d9' },
+  milspec:    { n: 'Армейское качество',   c: '#4b69ff' },
+  restricted: { n: 'Запрещённое',          c: '#8847ff' },
+  classified: { n: 'Засекреченное',        c: '#d32ce6' },
+  covert:     { n: 'Тайное',               c: '#eb4b4b' },
+  gold:       { n: 'Редкий особый предмет', c: '#ffd700' }
+};
+const RK = Object.keys(R);
+const ICONS = { r: '🔫', s: '🎯', p: '🔫', m: '⚡', k: '🗡️', g: '🧤' };
+
+// [название, редкость, тип (r-винтовка, s-снайперка, p-пистолет, m-ПП/дробовик, k-нож, g-перчатки), цена]
+const RAW = [
+  ["MP9 | Sand Dashed","consumer","m",3],["Nova | Sand Dune","consumer","m",3],["P250 | Boreal Forest","consumer","p",4],
+  ["SG 553 | Army Sheen","consumer","r",5],["Galil AR | Sage Spray","consumer","r",5],["SSG 08 | Lichen Dashed","consumer","s",4],
+
+  ["MAC-10 | Silver","industrial","m",15],["Glock-18 | Death Rattle","industrial","p",20],["UMP-45 | Carbon Fiber","industrial","m",18],
+  ["SSG 08 | Slashed","industrial","s",25],["FAMAS | Colony","industrial","r",22],["Five-SeveN | Forest Night","industrial","p",16],
+
+  ["Galil AR | Eco","milspec","r",35],["P90 | Elite Build","milspec","m",40],["MP9 | Hypnotic","milspec","m",45],
+  ["UMP-45 | Labyrinth","milspec","m",50],["SG 553 | Pulse","milspec","r",60],["CZ75-Auto | Tigris","milspec","p",45],
+  ["Five-SeveN | Monkey Business","milspec","p",55],["Tec-9 | Isaac","milspec","p",40],["SSG 08 | Dragonfire","milspec","s",70],
+
+  ["AK-47 | Elite Build","restricted","r",250],["M4A4 | Desert-Strike","restricted","r",320],["Desert Eagle | Hypnotic","restricted","p",280],
+  ["AWP | Pit Viper","restricted","s",300],["Glock-18 | Water Elemental","restricted","p",350],["MP7 | Nemesis","restricted","m",260],
+  ["P250 | Muertos","restricted","p",240],["SCAR-20 | Cyrex","restricted","s",330],
+
+  ["AK-47 | Redline","classified","r",1200],["USP-S | Kill Confirmed","classified","p",1800],["M4A1-S | Hyper Beast","classified","r",1500],
+  ["AWP | Electric Hive","classified","s",1300],["MP9 | Rose Iron","classified","m",1100],["P250 | Asiimov","classified","p",900],
+  ["Desert Eagle | Code Red","classified","p",2000],
+
+  ["AWP | Asiimov","covert","s",4500],["AK-47 | Fire Serpent","covert","r",9000],["M4A4 | Howl","covert","r",15000],
+  ["Desert Eagle | Printstream","covert","p",5000],["USP-S | Neo-Noir","covert","p",4000],["P90 | Death by Kitty","covert","m",3800],
+  ["AWP | Dragon Lore","covert","s",22000],
+
+  ["★ Karambit | Fade","gold","k",40000],["★ Butterfly Knife | Doppler","gold","k",30000],["★ M9 Bayonet | Tiger Tooth","gold","k",22000],
+  ["★ Bayonet | Marble Fade","gold","k",18000],["★ Flip Knife | Slaughter","gold","k",9000],["★ Huntsman Knife | Crimson Web","gold","k",7000],
+  ["★ Sport Gloves | Pandora's Box","gold","g",45000],["★ Specialist Gloves | Crimson Kimono","gold","g",20000],
+  ["★ Driver Gloves | King Snake","gold","g",15000],["★ Hand Wraps | Cobalt Skulls","gold","g",12000]
+];
+const CATALOG = RAW.map(a => ({ n: a[0], r: a[1], t: a[2], p: a[3] }));
+
+const CASES = [
+  { id: 'rookie',  name: 'Кейс новичка',      em: '🎁', color: '#5e98d9', desc: 'Много дешёвых скинов, шанс на редкое',
+    types: ['r','s','p','m'], odds: { consumer: 35, industrial: 35, milspec: 20, restricted: 7, classified: 2.5, covert: 0.5 } },
+  { id: 'classic', name: 'Классический кейс', em: '📦', color: '#4b69ff', desc: 'Стандартные шансы как в игре',
+    types: ['r','s','p','m','k','g'], odds: { milspec: 79.92, restricted: 15.98, classified: 3.2, covert: 0.64, gold: 0.26 } },
+  { id: 'arsenal', name: 'Оружейный кейс',    em: '🎯', color: '#8847ff', desc: 'Винтовки, снайперки, ПП и ножи',
+    types: ['r','s','m','k'], odds: { milspec: 70, restricted: 20, classified: 7, covert: 2.2, gold: 0.8 } },
+  { id: 'pistol',  name: 'Пистолетный кейс',  em: '🔫', color: '#d32ce6', desc: 'Пистолеты, ножи и перчатки',
+    types: ['p','m','k','g'], odds: { milspec: 72, restricted: 20, classified: 6, covert: 1.6, gold: 0.4 } },
+  { id: 'knife',   name: 'Ножевой кейс',      em: '🔪', color: '#eb4b4b', desc: 'Ножи и перчатки падают чаще',
+    types: ['k','g','r','s','p','m'], odds: { milspec: 45, restricted: 25, classified: 15, covert: 8, gold: 7 } },
+  { id: 'jackpot', name: 'Золотая лихорадка', em: '💰', color: '#ffd700', desc: 'Никакого мусора — только топ',
+    types: ['r','s','p','m','k','g'], odds: { restricted: 25, classified: 35, covert: 25, gold: 15 } }
+];
+CASES.forEach(c => { c.pool = CATALOG.filter(i => c.types.includes(i.t) && c.odds[i.r] !== undefined); });
+
+const WEARS = [
+  { n: 'Factory New',    min: 0,    max: 0.07, m: 1.0,  w: 10 },
+  { n: 'Minimal Wear',   min: 0.07, max: 0.15, m: 0.85, w: 25 },
+  { n: 'Field-Tested',   min: 0.15, max: 0.38, m: 0.65, w: 35 },
+  { n: 'Well-Worn',      min: 0.38, max: 0.45, m: 0.5,  w: 18 },
+  { n: 'Battle-Scarred', min: 0.45, max: 1,    m: 0.4,  w: 12 }
+];
+
+/* ============ Состояние ============ */
+const KEY = 'cs2cases_v1';
+let S = load();
+function fresh() { return { opened: 0, sold: 0, best: null, inv: [], byR: {} }; }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.inv) return Object.assign(fresh(), d); } catch (e) {}
+  return fresh();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ============ Логика дропа ============ */
+function rollRarity(odds) {
+  const keys = Object.keys(odds);
+  const total = keys.reduce((s, k) => s + odds[k], 0);
+  let r = Math.random() * total, acc = 0;
+  for (const k of keys) { acc += odds[k]; if (r < acc) return k; }
+  return keys[keys.length - 1];
+}
+function pickBase(c) {
+  const rar = rollRarity(c.odds);
+  let list = c.pool.filter(i => i.r === rar);
+  if (!list.length) list = c.pool;
+  return list[Math.floor(Math.random() * list.length)];
+}
+function rollDrop(c) {
+  const b = pickBase(c);
+  let x = Math.random() * 100, wi = 0;
+  for (let i = 0; i < WEARS.length; i++) { x -= WEARS[i].w; if (x < 0) { wi = i; break; } }
+  const w = WEARS[wi];
+  const st = b.t !== 'g' && Math.random() < 0.1;
+  return {
+    uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    n: b.n, r: b.r, t: b.t, wear: w.n,
+    fl: +(w.min + Math.random() * (w.max - w.min)).toFixed(4),
+    st, price: Math.max(1, Math.round(b.p * w.m * (st ? 1.5 : 1))),
+    cid: c.id, ts: Date.now()
+  };
+}
+
+/* ============ Утилиты UI ============ */
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n).toLocaleString('ru-RU');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rIdx = r => RK.indexOf(r);
+
+function cardHTML(i, cls = '', extra = '') {
+  const p = i.n.split(' | ');
+  return `<div class="card ${cls}" style="--rc:${R[i.r].c}">
+    <div class="ic">${ICONS[i.t]}</div>
+    <div class="w">${i.st ? '<b class="st">ST™</b> ' : ''}${p[0]}</div>
+    <div class="s">${p[1] || ''}</div>${extra}</div>`;
+}
+
+let tab = 'cases', curCase = null, qty = 1, fast = false, busy = false;
+
+/* ============ Модалка ============ */
+function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !busy) closeModal(); });
+
+/* ============ Экраны ============ */
+function setTab(t) {
+  tab = t; curCase = null;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (tg && tg.BackButton) tg.BackButton.hide();
+  render();
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => { if (!busy) { hap.impact(); setTab(b.dataset.tab); } });
+if (tg && tg.BackButton) tg.BackButton.onClick(() => { if (!busy) setTab('cases'); });
+
+function render() {
+  if (tab === 'cases') return curCase ? viewCase() : viewCases();
+  if (tab === 'inv') return viewInv();
+  if (tab === 'stats') return viewStats();
+}
+
+function viewCases() {
+  $('#view').innerHTML = `<h2>Выбери кейс</h2><div class="grid2">` + CASES.map(c => `
+    <button class="case" style="--cc:${c.color}" data-id="${c.id}">
+      <div class="em">${c.em}</div>
+      <div class="nm">${c.name}</div>
+      <div class="ds">${c.desc}</div>
+      ${c.odds.gold ? `<span class="chip">★ ${c.odds.gold}%</span>` : ''}
+      <div class="price">Бесплатно ∞</div>
+    </button>`).join('') + `</div>`;
+  document.querySelectorAll('.case').forEach(b => b.onclick = () => {
+    curCase = CASES.find(c => c.id === b.dataset.id); hap.impact();
+    if (tg && tg.BackButton) tg.BackButton.show();
+    render(); window.scrollTo(0, 0);
+  });
+}
+
+function viewCase() {
+  const c = curCase;
+  const items = [...c.pool].sort((a, b) => rIdx(b.r) - rIdx(a.r) || b.p - a.p);
+  $('#view').innerHTML = `
+    <button class="back" id="bk">← Все кейсы</button>
+    <h2>${c.em} ${c.name}</h2>
+    <div class="roul" id="roul"><div class="pointer"></div><div class="track" id="track"></div></div>
+    <div class="ctl">
+      <div class="seg" id="seg">${[1, 3, 5, 10].map(n => `<button data-n="${n}" class="${n === qty ? 'on' : ''}">×${n}</button>`).join('')}</div>
+    </div>
+    <label class="fast"><input type="checkbox" id="fast" ${fast ? 'checked' : ''}> Быстрое открытие (без анимации)</label>
+    <button class="btn big" id="go">Открыть ${qty > 1 ? 'x' + qty : 'кейс'} — бесплатно</button>
+    <h3>Шансы</h3>
+    <div class="legend">${Object.keys(c.odds).map(k => `<span style="--rc:${R[k].c}">${R[k].n}: ${c.odds[k]}%</span>`).join('')}</div>
+    <h3>Содержимое (${items.length})</h3>
+    <div class="grid3">${items.map(i => cardHTML(i, '', `<div class="pr">≈ ${fmt(i.p)} 🪙</div>`)).join('')}</div>`;
+  fillIdle();
+  $('#bk').onclick = () => { if (!busy) setTab('cases'); };
+  $('#seg').onclick = e => {
+    const n = e.target.dataset.n; if (!n || busy) return;
+    qty = +n; hap.tick();
+    document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', +b.dataset.n === qty));
+    $('#go').textContent = 'Открыть ' + (qty > 1 ? 'x' + qty : 'кейс') + ' — бесплатно';
+  };
+  $('#fast').onchange = e => { fast = e.target.checked; };
+  $('#go').onclick = () => openCase(c);
+}
+
+function fillIdle() {
+  const t = $('#track'); if (!t) return;
+  t.style.transition = 'none'; t.style.transform = 'translateX(0)';
+  t.innerHTML = Array.from({ length: 14 }, () => cardHTML(pickBase(curCase), 'it')).join('');
+}
+
+function spin(c, drop) {
+  return new Promise(res => {
+    const track = $('#track'), wrap = $('#roul');
+    const N = 60, W = 48;
+    let html = '';
+    for (let i = 0; i < N; i++) html += cardHTML(i === W ? drop : pickBase(c), 'it');
+    track.style.transition = 'none'; track.style.transform = 'translateX(0)';
+    track.innerHTML = html; void track.offsetWidth;
+    const a = track.children[0], b = track.children[1];
+    const step = b.offsetLeft - a.offsetLeft, iw = a.offsetWidth;
+    const x = wrap.clientWidth / 2 - (W * step + iw / 2) + (Math.random() - 0.5) * iw * 0.7;
+    const dur = 6500;
+    track.style.transition = `transform ${dur}ms cubic-bezier(.08,.55,.1,1)`;
+    track.style.transform = `translateX(${x}px)`;
+    let last = -1;
+    const iv = setInterval(() => {
+      try {
+        const tx = new DOMMatrix(getComputedStyle(track).transform).m41;
+        const idx = Math.floor((wrap.clientWidth / 2 - tx) / step);
+        if (idx !== last) { last = idx; hap.tick(); }
+      } catch (e) {}
+    }, 50);
+    setTimeout(() => { clearInterval(iv); track.children[W].classList.add('win'); res(); }, dur + 100);
+  });
+}
+
+async function openCase(c) {
+  if (busy) return; busy = true;
+  const btn = $('#go'); btn.disabled = true;
+  const drops = Array.from({ length: qty }, () => rollDrop(c));
+  hap.impact('medium');
+  if (qty === 1 && !fast) await spin(c, drops[0]);
+  else await sleep(350);
+
+  S.opened += drops.length;
+  drops.forEach(d => {
+    S.inv.push(d);
+    S.byR[d.r] = (S.byR[d.r] || 0) + 1;
+    if (!S.best || d.price > S.best.price) S.best = d;
+  });
+  save();
+  const top = drops.reduce((m, d) => rIdx(d.r) > rIdx(m.r) ? d : m, drops[0]);
+  hap.notify(rIdx(top.r) >= 5 ? 'success' : 'warning');
+
+  showResult(drops);
+  busy = false;
+  if ($('#go')) { $('#go').disabled = false; }
+  if (qty > 1 || fast) fillIdle();
+}
+
+function showResult(drops) {
+  if (drops.length === 1) {
+    const d = drops[0];
+    openModal(`<div class="hero">
+      ${cardHTML(d)}
+      <div class="rn" style="color:${R[d.r].c}">${R[d.r].n}</div>
+      <div class="meta">${d.st ? 'StatTrak™ · ' : ''}${d.wear} · float ${d.fl}</div>
+      <div style="margin-top:6px;font-size:20px;font-weight:800;color:var(--ac)">${fmt(d.price)} 🪙</div>
+    </div>
+    <div class="row2">
+      <button class="btn sec" id="keep">Забрать</button>
+      <button class="btn" id="sell">Продать</button>
+    </div>`);
+    $('#keep').onclick = closeModal;
+    $('#sell').onclick = () => { sellUids([d.uid]); closeModal(); };
+  } else {
+    const total = drops.reduce((s, d) => s + d.price, 0);
+    const sorted = [...drops].sort((a, b) => rIdx(b.r) - rIdx(a.r) || b.price - a.price);
+    openModal(`<div style="text-align:center;margin-bottom:12px">
+        <div style="font-size:18px;font-weight:800">Выпало ${drops.length} предметов</div>
+        <div style="color:var(--ac);font-weight:700">Общая стоимость: ${fmt(total)} 🪙</div></div>
+      <div class="grid3 multi">${sorted.map((d, i) => cardHTML(d, '', `<div class="pr">${fmt(d.price)} 🪙</div>`).replace('class="card ', `style="animation-delay:${i * 60}ms" class="card `)).join('')}</div>
+      <div class="row2">
+        <button class="btn sec" id="keep">Забрать всё</button>
+        <button class="btn" id="sell">Продать всё</button>
+      </div>`);
+    $('#keep').onclick = closeModal;
+    $('#sell').onclick = () => { sellUids(drops.map(d => d.uid)); closeModal(); };
+  }
+}
+
+function sellUids(uids) {
+  const set = new Set(uids);
+  S.inv = S.inv.filter(i => { if (set.has(i.uid)) { S.sold += i.price; return false; } return true; });
+  save(); hap.impact('light');
+  if (tab === 'inv') viewInv();
+}
+
+/* ---- Инвентарь ---- */
+let sortMode = 'new';
+function viewInv() {
+  const inv = [...S.inv];
+  if (sortMode === 'price') inv.sort((a, b) => b.price - a.price);
+  else if (sortMode === 'rar') inv.sort((a, b) => rIdx(b.r) - rIdx(a.r) || b.price - a.price);
+  else inv.sort((a, b) => b.ts - a.ts);
+  const total = inv.reduce((s, i) => s + i.price, 0);
+  if (!inv.length) { $('#view').innerHTML = `<h2>Инвентарь</h2><div class="empty">Пока пусто 🕳️<br>Открой пару кейсов!</div>`; return; }
+  $('#view').innerHTML = `<h2>Инвентарь</h2>
+    <div class="stat"><span>Предметов: <b>${inv.length}</b></span><span>Стоимость: <b>${fmt(total)} 🪙</b></span></div>
+    <div class="bar2">
+      <select id="srt"><option value="new">Новые</option><option value="price">Дорогие</option><option value="rar">Редкие</option></select>
+      <button class="btn red" id="sa" style="padding:9px 14px;font-size:14px">Продать всё</button>
+    </div>
+    <div class="grid3">${inv.map(i => cardHTML(i, '', `<div class="pr">${fmt(i.price)} 🪙</div>`).replace('<div class="card', `<div data-u="${i.uid}" class="card`)).join('')}</div>`;
+  $('#srt').value = sortMode;
+  $('#srt').onchange = e => { sortMode = e.target.value; viewInv(); };
+  $('#sa').onclick = () => askConfirm(`Продать все предметы (${inv.length}) за ${fmt(total)} 🪙?`, () => sellUids(inv.map(i => i.uid)));
+  document.querySelectorAll('[data-u]').forEach(el => el.onclick = () => {
+    const i = S.inv.find(x => x.uid === el.dataset.u); if (!i) return; hap.impact();
+    openModal(`<div class="hero">${cardHTML(i)}
+      <div class="rn" style="color:${R[i.r].c}">${R[i.r].n}</div>
+      <div class="meta">${i.st ? 'StatTrak™ · ' : ''}${i.wear} · float ${i.fl}</div>
+      <div style="margin-top:6px;font-size:20px;font-weight:800;color:var(--ac)">${fmt(i.price)} 🪙</div></div>
+      <div class="row2"><button class="btn sec" id="cl">Закрыть</button><button class="btn" id="sl">Продать</button></div>`);
+    $('#cl').onclick = closeModal;
+    $('#sl').onclick = () => { sellUids([i.uid]); closeModal(); };
+  });
+}
+
+/* ---- Статистика ---- */
+function viewStats() {
+  const val = S.inv.reduce((s, i) => s + i.price, 0);
+  const mx = Math.max(1, ...RK.map(k => S.byR[k] || 0));
+  $('#view').innerHTML = `<h2>Статистика</h2>
+    <div class="stat"><span>Открыто кейсов</span><b>${fmt(S.opened)}</b></div>
+    <div class="stat"><span>Предметов в инвентаре</span><b>${fmt(S.inv.length)}</b></div>
+    <div class="stat"><span>Стоимость инвентаря</span><b>${fmt(val)} 🪙</b></div>
+    <div class="stat"><span>Продано на</span><b>${fmt(S.sold)} 🪙</b></div>
+    <div class="stat"><span>Лучший дроп</span><b style="text-align:right">${S.best ? S.best.n + '<br>' + fmt(S.best.price) + ' 🪙' : '—'}</b></div>
+    <h3>Выпадения по редкости</h3>
+    ${RK.slice().reverse().map(k => `<div style="margin-bottom:10px;--rc:${R[k].c}">
+      <div style="display:flex;justify-content:space-between"><span style="color:${R[k].c}">${R[k].n}</span><b>${S.byR[k] || 0}</b></div>
+      <div class="bar"><i style="width:${(S.byR[k] || 0) / mx * 100}%"></i></div></div>`).join('')}
+    <button class="btn red big" id="rs">Сбросить прогресс</button>
+    <p style="color:var(--mut);font-size:12px;text-align:center;margin-top:14px">Симулятор. Монеты виртуальные и бесконечные, реальных денег и скинов нет.</p>`;
+  $('#rs').onclick = () => askConfirm('Удалить инвентарь и всю статистику?', () => { S = fresh(); save(); viewStats(); });
+}
+
+setTab('cases');
+</script>
+</body>
+</html>
